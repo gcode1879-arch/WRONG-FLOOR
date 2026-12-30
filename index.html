@@ -61,6 +61,17 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Co
 #endTxt{font-size:min(5vw,30px);letter-spacing:.2em;line-height:2;max-width:900px;color:#dfe8dc;white-space:pre-line}
 #endTxt.red{color:#d33}
 html.nocur,html.nocur *{cursor:none!important}
+#ref{background:rgba(2,8,3,.96);overflow:auto;justify-content:flex-start;padding:26px 0}
+#ref .rbox{text-align:left;width:min(1000px,94vw);color:#cfe8cf;font-family:'Courier New',monospace;letter-spacing:.05em}
+#ref h3{text-align:left;margin:0 0 4px;color:#6dff86;letter-spacing:.2em;font-size:22px}
+#ref .sub{opacity:.75;font-size:13px;margin-bottom:14px}
+#ref .cols{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+#ref canvas{border:1px solid #2f7a3c;background:#050a06;width:min(520px,92vw);image-rendering:pixelated}
+#ref .lst{flex:1;min-width:280px;font-size:13px;line-height:1.45;text-align:left}
+#ref .lst h4{margin:12px 0 3px;color:#9fe8a8;font-size:13px;letter-spacing:.2em}
+#ref .lst ul{margin:0;padding-left:18px}
+#ref .lst li{margin:2px 0}
+#ref .ft{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;opacity:.9}
 #tut{position:fixed;top:5%;left:50%;transform:translateX(-50%);max-width:min(680px,88vw);background:rgba(0,12,5,.78);border:1px solid #2f7a3c;box-shadow:0 0 18px rgba(0,0,0,.7);padding:11px 20px 9px;color:#dfffdc;font-size:15px;line-height:1.55;letter-spacing:.05em;text-align:center;z-index:7;pointer-events:none;display:none;font-family:'Courier New',monospace;transition:opacity .4s}
 #tut .tt{font-size:11px;letter-spacing:.22em;color:#6dff86;opacity:.85;margin-bottom:3px}
 #tut .ft{font-size:11px;opacity:.55;margin-top:5px;letter-spacing:.14em}
@@ -101,7 +112,7 @@ html.nocur,html.nocur *{cursor:none!important}
 <div id="ctrl" class="scr">
  <div class="h2">CONTROLS</div>
  <div class="txt">
- W A S D &nbsp;&nbsp;- MOVE<br>MOUSE &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- LOOK AROUND<br>SHIFT &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- SPRINT<br>E &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- INTERACT (MONITORS, TERMINALS)<br>1 - 4 / A D - SWITCH CCTV CAMERA<br>ESC &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- PAUSE / EXIT AN INTERACTION<br>H &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- SHOW / HIDE TIPS<br><br>
+ W A S D &nbsp;&nbsp;- MOVE<br>MOUSE &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- LOOK AROUND<br>SHIFT &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- SPRINT<br>E &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- INTERACT (MONITORS, TERMINALS)<br>1 - 4 / A D - SWITCH CCTV CAMERA<br>ESC &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- PAUSE / EXIT AN INTERACTION<br>H &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- SHOW / HIDE TIPS<br>TAB &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- FLOOR REFERENCE (WHAT IS NORMAL)<br><br>
  INSPECT EVERY AREA. COMPARE WHAT YOU SEE WITH THE CAMERAS. REPORT ANOMALIES AT THE TERMINAL AT THE END OF EACH FLOOR. IF YOU HEAR FOOTSTEPS, RUN.
  </div>
  <button class="btn" id="cBack">BACK</button>
@@ -151,6 +162,7 @@ html.nocur,html.nocur *{cursor:none!important}
  <div id="endBtn" style="display:none;margin-top:30px"><button class="btn" id="eMenu">RETURN TO MENU</button></div>
 </div>
 
+<div id="ref" class="scr"><div class="rbox"><h3>FLOOR REFERENCE</h3><div class="sub" id="refSub"></div><div class="cols"><canvas id="refMap" width="500" height="320"></canvas><div class="lst" id="refList"></div></div><div class="ft"><span>THIS IS HOW THE FLOOR SHOULD LOOK. ANYTHING ELSE IS AN ANOMALY.</span><button class="btn" id="refGo">BEGIN INSPECTION</button></div></div></div>
 <div id="term" class="scr"><div class="tbox"><div id="tBody"></div></div></div>
 
 <script type="module">
@@ -465,10 +477,17 @@ function makeHuman(skin,cloth,sc){const g=new THREE.Group(),mS=hm(skin),mc=hm(cl
   bx(g,.46,.62,.24,mc,0,1.15,0);bx(g,.1,.12,.1,mS,0,1.5,0);const head=new THREE.Mesh(sphG,mS);head.position.set(0,1.6,0);g.add(head);const arms=[],legs=[];
   for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.27,1.4,0);bx(a,.11,.6,.11,mS,0,-.3,0);g.add(a);arms.push(a);const l=new THREE.Group();l.position.set(s*.12,.85,0);bx(l,.15,.85,.15,mc,0,-.42,0);g.add(l);legs.push(l);}
   g.userData={arms,legs,head};if(sc)g.scale.setScalar(sc);return g;}
-function makeWatcher(){const g=new THREE.Group(),m=M.watch;const body=new THREE.Group();body.position.set(0,1.25,0);body.rotation.x=.3;g.add(body);
-  bx(body,.5,1,.3,m,0,.45,0);bx(body,.14,.3,.14,m,0,1.0,.06);const head=new THREE.Group();head.position.set(0,1.1,.12);head.rotation.x=.25;body.add(head);bx(head,.26,.52,.28,m,0,.2,0);bx(head,.05,.06,.02,M.eye,-.07,.3,.15);bx(head,.05,.06,.02,M.eye,.07,.3,.15);bx(head,.13,.2,.02,M.black,0,.06,.15);
-  const arms=[];for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.28,.85,0);bx(a,.09,.95,.09,m,0,-.47,0);const f=new THREE.Group();f.position.set(0,-.92,0);bx(f,.07,.95,.07,m,0,-.47,.02);bx(f,.1,.22,.05,m,0,-.98,.02);a.add(f);body.add(a);arms.push(a);}
-  const legs=[];for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.14,1.25,0);bx(l,.12,1.25,.12,m,0,-.62,0);g.add(l);legs.push(l);}
+function makeWatcher(){
+  /* a tall human shadow: pure black, slightly too long limbs, two pale eye slits, head tilted */
+  const g=new THREE.Group(),m=M.black;
+  const body=new THREE.Group();body.position.set(0,1.02,0);body.rotation.x=.06;g.add(body);
+  bx(body,.4,.62,.2,m,0,.33,0);bx(body,.56,.15,.23,m,0,.64,0);bx(body,.09,.16,.09,m,0,.77,.01);
+  const head=new THREE.Group();head.position.set(0,.86,.02);head.rotation.x=.12;body.add(head);
+  const sk=new THREE.Mesh(sphG,m);sk.scale.set(1.0,1.35,1.05);sk.position.set(0,.1,0);head.add(sk);
+  bx(head,.045,.014,.012,M.eye,-.045,.13,.125);bx(head,.045,.014,.012,M.eye,.045,.13,.125);
+  const arms=[];for(const s of[-1,1]){const a=new THREE.Group();a.position.set(s*.31,.62,0);bx(a,.075,.56,.075,m,0,-.28,0);
+    const f=new THREE.Group();f.position.set(0,-.56,0);bx(f,.058,.62,.058,m,0,-.31,.01);for(const k of[-1,0,1])bx(f,.014,.24,.02,m,k*.022,-.74,.01);a.add(f);body.add(a);arms.push(a);}
+  const legs=[];for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.11,1.02,0);bx(l,.12,1.0,.12,m,0,-.5,0);bx(l,.11,.06,.26,m,0,-1.0,.07);g.add(l);legs.push(l);}
   g.userData={arms,legs,body,head};return g;}
 
 /* ================= LIGHTS ================= */
@@ -720,7 +739,7 @@ function stepAlong(dt,speed){
 }
 function animWatcher(dt,speed){
   const u=W.mesh.userData;W.anim+=dt*speed*1.7;const s=Math.sin(W.anim),amp=Math.min(.9,speed*.16);
-  u.legs[0].rotation.x=s*amp;u.legs[1].rotation.x=-s*amp;u.arms[0].rotation.x=-s*amp*.6;u.arms[1].rotation.x=s*amp*.6;u.body.rotation.x=.3+Math.min(.5,speed*.08);
+  u.legs[0].rotation.x=s*amp;u.legs[1].rotation.x=-s*amp;u.arms[0].rotation.x=-s*amp*.6;u.arms[1].rotation.x=s*amp*.6;u.body.rotation.x=.06+Math.min(.3,speed*.05);
   u.head.rotation.z=Math.sin(W.anim*.5)*.15;
 }
 function updateWatcher(dt){
@@ -849,9 +868,56 @@ function playTick(dt){
   const spd=movePlayer(dt);updateCamera(spd);worldTick(dt);
   grainAmt=LV[level].flk>.2?.13:.08;
   const it=hudInteract();$('prompt').textContent=it?it.text:(document.pointerLockElement!==cv&&!engaged?'CLICK TO LOCK MOUSE':'');P.it=it;
-  if(engaged&&dragMode&&document.pointerLockElement!==cv)tutMsg('nolock','MOUSE LOCK BLOCKED','This window will not capture the mouse, so you can only turn until the cursor reaches the screen edge.<br>Open the game in <span class="ok">its own browser tab</span> (double-click the file) for full 360° mouse look.',12);
 }
 
+
+
+/* ================= FLOOR REFERENCE (what "normal" looks like) ================= */
+const REF_COMMON=[
+ ['PEOPLE',['Nobody else is in the building. No people, mannequins or shadows - in person or on any camera.']],
+ ['MAIN HALLWAY',['3 doors on the north wall and 3 on the south wall. No more, no fewer.','The lights stay on the whole time you walk it.']],
+ ['CROSS CORRIDOR',['Runs north to south through the middle and ends at a solid wall at the south end.','2 doors on each side.']],
+ ['CLOCKS',['Every wall clock shows a real time (about 03:12 when you arrive) and moves forward steadily. Never red, flickering or impossible numbers.']],
+ ['STORAGE',['One yellow barrel and one black barrel at the back-right. Nothing else stands out.']]
+];
+const REF_LEVEL={
+ 1:[['THIS FLOOR',['The cleanest floor. Bright lights, tidy rooms.','Cameras show empty rooms all the time.']]],
+ 2:[['THIS FLOOR',['Darker and messier: extra crates, a fallen cabinet and red emergency lights are NORMAL here.']],
+    ['OFFICE',['The portrait beside the landscape painting shows a calm man: brown hair, tan face, small eyes, closed mouth.']],
+    ['SERVER ROOM',['3 chairs: one at each of the two south desks, one near the server racks. Nobody sits or stands there.']],
+    ['STORAGE',['Exactly ONE yellow barrel. If you see two, that is wrong.']]],
+ 3:[['THIS FLOOR',['Dark and decayed. Flickering lights, crates, fallen cabinets and loose wires are NORMAL.']],
+    ['OFFICE',['The only figure you should see on this floor stands in front of the big mirror. It and its reflection stay perfectly still.']],
+    ['TERMINAL ROOM',['Empty apart from the terminal, desk, cabinets and crates.']],
+    ['ENTRANCE CAMERA',['Camera 4 looks down the entrance. It should always be empty.']]]
+};
+function drawRefMap(){
+  const c=$('refMap'),g=c.getContext('2d'),cs=20;g.clearRect(0,0,c.width,c.height);g.fillStyle='#050a06';g.fillRect(0,0,c.width,c.height);
+  for(let r=0;r<MH;r++)for(let q=0;q<MW;q++){g.fillStyle=grid[r][q]?'#0c120d':'#27382a';g.fillRect(q*cs,r*cs,cs-1,cs-1);}
+  g.font='bold 9px monospace';g.textAlign='center';g.fillStyle='#bfe8c4';
+  const lab=(t,cx,cy)=>g.fillText(t,cx*cs+cs/2,cy*cs+cs/2+3);
+  lab('ENTRANCE',2.5,6);lab('OFFICE',8,2.6);lab('STORAGE',18,2.6);lab('SERVER',8,11.2);lab('TERMINAL RM',18,11.2);lab('MAIN HALLWAY',16,6.9);lab('CROSS',12,3.5);lab('CORRIDOR',12,4.5);
+  g.fillStyle='#ffd34a';for(const i of interact){if(i.type==='cctv'){g.fillRect(i.x/S*cs+cs/2-4,i.z/S*cs+cs/2-4,8,8);}}
+  g.fillStyle='#ff5050';for(const i of interact){if(i.type==='term')g.fillRect(i.x/S*cs+cs/2-5,i.z/S*cs+cs/2-5,10,10);}
+  g.fillStyle='#6dd6ff';CAMDEF.forEach((d,i)=>{const x=d.pos[0]/S*cs+cs/2,y=d.pos[2]/S*cs+cs/2;g.beginPath();g.arc(x,y,5,0,7);g.fill();g.fillStyle='#fff';g.fillText('C'+(i+1),x,y-8);g.fillStyle='#6dd6ff';});
+  g.fillStyle='#6dff86';g.beginPath();g.arc(6/S*cs+cs/2,28/S*cs+cs/2,5,0,7);g.fill();
+  g.textAlign='left';g.font='10px monospace';let lx=6;const key=[['#ffd34a','MONITOR'],['#ff5050','TERMINAL'],['#6dd6ff','CAMERA'],['#6dff86','START']];
+  g.fillStyle='#050a06';g.fillRect(0,MH*cs,c.width,16);for(const [col,t] of key){g.fillStyle=col;g.fillRect(lx,MH*cs+3,8,8);g.fillStyle='#bfe8c4';g.fillText(t,lx+12,MH*cs+11);lx+=85;}
+}
+let refAuto=false;
+function openRef(auto){
+  if(state!=='play'&&!(auto&&state==='cut'))return;refAuto=!!auto;state='ref';try{document.exitPointerLock();}catch(e){}setHud(false);
+  $('refSub').textContent=LV[level].name+'  //  STANDARD LAYOUT ON ARRIVAL';
+  const blocks=[...REF_COMMON,...REF_LEVEL[level]];
+  $('refList').innerHTML=blocks.map(b=>'<h4>'+b[0]+'</h4><ul>'+b[1].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('');
+  $('refGo').textContent=auto?'BEGIN INSPECTION':'BACK TO THE FLOOR [TAB]';
+  drawRefMap();show('ref');
+}
+function closeRef(viaKey){
+  if(state!=='ref')return;show();state='play';setHud(true);
+  if(viaKey){pauseGame('resume');}else grab();
+  if(AU.ctx)AU.ctx.resume();
+}
 
 /* ================= TUTORIAL / GUIDANCE ================= */
 SET.tips=true;
@@ -859,9 +925,9 @@ const TUT={on:false,i:0,t:0,done:false,flags:{cctv:0,cam:0,term:0},lx:0,lz:0,lya
 const KEY=k=>'<b>'+k+'</b>';
 const TSTEPS={
  1:[
-  {t:'STEP 1 OF 6 - LOOK AROUND',x:()=>'Click the screen once to lock your mouse, then move it to look around.<br>Press '+KEY('ESC')+' any time to free your cursor and pause.',done:()=>TUT.yawAcc>1.6},
+  {t:'STEP 1 OF 6 - LOOK AROUND',x:()=>'Use your <span class="ok">MOUSE</span> to look around.',done:()=>TUT.yawAcc>1.6},
   {t:'STEP 2 OF 6 - MOVE',x:()=>'Walk with '+KEY('W')+' '+KEY('A')+' '+KEY('S')+' '+KEY('D')+'. Hold '+KEY('SHIFT')+' to sprint.',done:()=>TUT.walk>9},
-  {t:'STEP 3 OF 6 - YOUR JOB',x:()=>'Something on every floor is <span class="ok">WRONG</span>: a moved object, a door that should not exist, a figure on the cameras.<br>Look around the floor, then compare it with the CCTV.',time:10},
+  {t:'STEP 3 OF 6 - YOUR JOB',x:()=>'Something on every floor is <span class="ok">WRONG</span>: a moved object, a door that should not exist, a figure on the cameras.<br>Look around the floor, then compare it with the CCTV.<br>Not sure what is normal? Press '+KEY('TAB')+' to see how the floor should look.',time:10},
   {t:'STEP 4 OF 6 - SECURITY MONITOR',x:()=>'Find a desk with glowing screens and press '+KEY('E')+' beside it.<br>{nav}',done:()=>TUT.flags.cctv>0,nav:'cctv'},
   {t:'STEP 5 OF 6 - CAMERAS',x:()=>'Press '+KEY('1')+'-'+KEY('4')+' or '+KEY('A')+' '+KEY('D')+' to switch cameras. Some anomalies show <span class="ok">only on CCTV</span>.<br>Press '+KEY('E')+' or '+KEY('ESC')+' to leave.',done:()=>TUT.flags.cam>0&&state==='play',also:'cctv'},
   {t:'STEP 6 OF 6 - REPORT IT',x:()=>'Remember <span class="ok">what</span> you saw, <span class="ok">where</span>, and whether it was <span class="ok">in person, on CCTV, or both</span>.<br>When ready, go to the REPORTING TERMINAL and press '+KEY('E')+'. Wrong reports lower your score.<br>{nav}',done:()=>TUT.flags.term>0,nav:'term'}
@@ -914,8 +980,8 @@ function tutTick(dt){
 addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat&&(state==='play'||state==='cctv'))SET.tips=!SET.tips;});
 
 /* ================= INPUT / FLOW ================= */
-function setHud(on){$('hud').style.display=on?'block':'none';if(on)$('obj').textContent=LV[level].obj;if(!on)$('prompt').textContent='';}
-function show(){const ids=[...arguments];['splash','menu','ctrl','sett','pause','resume','cut','trans','over','end','term'].forEach(i=>$(i).classList.toggle('on',ids.includes(i)));}
+function setHud(on){$('hud').style.display=on?'block':'none';if(on)$('obj').textContent=LV[level].obj+'   [TAB] FLOOR REFERENCE';if(!on)$('prompt').textContent='';}
+function show(){const ids=[...arguments];['splash','menu','ctrl','sett','pause','resume','cut','trans','over','end','term','ref'].forEach(i=>$(i).classList.toggle('on',ids.includes(i)));}
 function flash(v){$('flash').style.opacity=v;}
 function grab(){lockPointer();}
 function lockPointer(){
@@ -941,7 +1007,8 @@ addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(state==='cut'&&(e.code==='Space'||e.code==='Enter'))skipCut();
   if(e.code==='KeyE'){if(state==='play')onInteract();else if(state==='cctv'){closeCCTV();lockPointer();}}
-  if(e.code==='Escape'){if(state==='terminal')closeTerm();else if(state==='cctv'){closeCCTV();pauseGame('resume');}else if(state==='play'&&document.pointerLockElement!==cv)pauseGame('pause');}
+  if(e.code==='Tab'){e.preventDefault();if(state==='play')openRef(false);else if(state==='ref')closeRef(true);return;}
+  if(e.code==='Escape'){if(state==='ref')closeRef(true);else if(state==='terminal')closeTerm();else if(state==='cctv'){closeCCTV();pauseGame('resume');}else if(state==='play'&&document.pointerLockElement!==cv)pauseGame('pause');}
   if(state==='cctv'){const n={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3}[e.code];
     if(n!==undefined&&n!==curCam)selectCam(n);
     if(e.code==='KeyD'||e.code==='ArrowRight')selectCam((curCam+1)%4);if(e.code==='KeyA'||e.code==='ArrowLeft')selectCam((curCam+3)%4);}
@@ -1041,7 +1108,7 @@ function cutTick(dt){
 function skipCut(){if(!CUT||CUT.ph!=='type')return;CUT.i=CUT.lines.length;CUT.el=null;}
 function endCut(){
   CUT=null;show();state='play';setHud(true);tutStart(level);
-  if(document.pointerLockElement!==cv&&!dragMode)pauseGame('resume');
+  openRef(true);
 }
 function startLevel(n){
   level=n;snap={...totals};buildLevel(n);W.state='IDLE';wHide();levelReset();W.evT=rnd(LV[n].evt[0],LV[n].evt[1])+15;
@@ -1100,6 +1167,7 @@ $('pRestart').addEventListener('click',()=>{clickSfx();totals={...snap};startLev
 $('pSet').addEventListener('click',()=>{clickSfx();settBack='pause';show('sett');});
 $('pQuit').addEventListener('click',()=>{clickSfx();toMenu();});
 $('resume').addEventListener('click',()=>{resumeGame();});
+$('refGo').addEventListener('click',()=>{clickSfx();closeRef(false);});
 $('oRetry').addEventListener('click',()=>{clickSfx();totals={...snap};flash(0);startLevel(level);});
 $('oMenu').addEventListener('click',()=>{clickSfx();flash(0);toMenu();});
 $('eMenu').addEventListener('click',()=>{clickSfx();flash(0);toMenu();});
